@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  CalendarPlus, CalendarDays, Check, ChevronDown, ExternalLink, Backpack, Ban, ScrollText, Lightbulb, CircleHelp, Clock, MapPin,
+  CalendarPlus, CalendarDays, Check, ClipboardList, PencilLine, TrendingUp, Send, GraduationCap, Wallet, ChevronDown, ExternalLink, Backpack, Ban, ScrollText, Lightbulb, CircleHelp, Clock, MapPin,
 } from 'lucide-react';
 import Card from './Card';
 import EncabezadoSeccion, { EncabezadoTarjeta } from './EncabezadoSeccion';
@@ -8,6 +8,7 @@ import {
   ACTUALIZADO, DIAS_RENDICION, EventoPaes, FAQ, FaseId, FASES, FUENTE_DIAS, MOMENTOS, MomentoTip, PROHIBIDO, QUE_LLEVAR, REGLAS_SALA, TIPS,
 } from '../infoPaes';
 import { descargarIcs } from '../calendarioIcs';
+import { PRUEBAS, PruebaId } from '../constants';
 
 // Color de cada fase (solo para el punto y la línea de tiempo; se ve bien en claro y oscuro).
 const COLOR_FASE: Record<FaseId, string> = {
@@ -18,6 +19,26 @@ const COLOR_FASE: Record<FaseId, string> = {
   matricula: '#16A34A',
   beneficios: '#DB2777',
 };
+
+// Un ícono por fase, solo en su encabezado.
+const ICONO_FASE: Record<FaseId, typeof CalendarDays> = {
+  inscripcion: ClipboardList,
+  rendicion: PencilLine,
+  resultados: TrendingUp,
+  postulacion: Send,
+  matricula: GraduationCap,
+  beneficios: Wallet,
+};
+
+// Etiqueta de una prueba con el mismo color que tiene en Mi puntaje.
+function ChipPrueba({ id }: { id: PruebaId }) {
+  const p = PRUEBAS[id];
+  return (
+    <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: p.tint, color: p.ink }}>
+      {p.short}
+    </span>
+  );
+}
 
 const CLAVE_CHECKLIST = 'paes_checklist_llevar';
 
@@ -158,6 +179,7 @@ function InfoPaesSection() {
               {horario(proximo.e) && proximo.e.fechaInicio === proximo.e.fechaFin && <> · {horario(proximo.e)}</>}
               {proximo.e.fechaInicio !== proximo.e.fechaFin && <> → {fechaLarga(proximo.e.fechaFin)}</>}
             </div>
+            {proximo.e.pruebas && <div className="flex flex-wrap gap-1.5 mt-2">{proximo.e.pruebas.map((id) => <ChipPrueba key={id} id={id} />)}</div>}
             <p className="mt-2 text-sm text-[#475569]">{proximo.e.detalle}</p>
           </div>
           {proximo.e.accion && (
@@ -194,8 +216,14 @@ function InfoPaesSection() {
                     {d.pruebas.map((p) => (
                       <li key={p.prueba} className="flex gap-3">
                         <span className="w-12 shrink-0 text-sm font-semibold tabular-nums text-[#0F172A]">{p.horaInicio}</span>
-                        <span className="min-w-0">
-                          <span className="block text-sm font-medium text-[#0F172A] leading-snug">{p.prueba}</span>
+                        <span
+                          className="min-w-0 flex-1 border-l-[3px] pl-3"
+                          style={{ borderColor: p.id ? PRUEBAS[p.id].color : '#94A3B8' }}
+                        >
+                          <span className="block text-sm font-semibold leading-snug" style={{ color: p.id ? PRUEBAS[p.id].ink : undefined }}>
+                            {!p.id && <MapPin size={13} className="inline -mt-0.5 mr-1 text-[#64748B]" aria-hidden />}
+                            {p.prueba}
+                          </span>
                           <span className="block text-[11px] text-[#64748B] tabular-nums">
                             {duracion(p.duracionMinutos)} · termina {sumarMin(p.horaInicio, p.duracionMinutos)}{p.nota && ` · ${p.nota}`}
                           </span>
@@ -244,7 +272,9 @@ function InfoPaesSection() {
                   disabled={!terminada}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="w-3 h-3 rounded-full" style={{ background: color }} aria-hidden />
+                    <span className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: `${color}1F`, color }} aria-hidden>
+                      {React.createElement(ICONO_FASE[f.id], { size: 16 })}
+                    </span>
                     <span className="text-base font-semibold text-[#0F172A]">{f.titulo}</span>
                   </span>
                   <span className="flex items-center gap-1 text-xs font-medium text-[#64748B]">
@@ -253,21 +283,21 @@ function InfoPaesSection() {
                 </button>
 
                 {abierta && (
-                  <ol className="mt-2 ml-1.5 border-l-2 pl-4 space-y-3" style={{ borderColor: color }}>
+                  <ol className="mt-2 ml-[15px] border-l-2 pl-4 space-y-3" style={{ borderColor: `${color}66` }}>
                     {f.eventos.map((e) => {
                       const st = estadoEvento(e);
                       const h = horario(e);
                       return (
                         <li key={e.id} className={`relative ${st === 'pasado' ? 'opacity-55' : ''}`}>
                           <span
-                            className="absolute -left-[23px] top-3 w-3 h-3 rounded-full border-2 bg-white"
+                            className="absolute -left-[23px] top-4 w-3 h-3 rounded-full border-2 bg-white"
                             style={{ borderColor: color, background: st === 'futuro' ? undefined : color }}
                             aria-hidden
                           />
                           <div className={`flex gap-3 rounded-2xl p-3 ${st === 'en_curso' ? 'bg-[#EAF2FE]' : ''}`}>
                             <div className="w-12 shrink-0 text-center leading-none pt-0.5" aria-hidden>
                               <div className="text-[10px] font-semibold uppercase text-[#64748B]">{fmt(e.fechaInicio, { weekday: 'short' })}</div>
-                              <div className="text-xl font-semibold text-[#0F172A] tabular-nums mt-0.5">{aFecha(e.fechaInicio).getDate()}</div>
+                              <div className="text-xl font-semibold tabular-nums mt-0.5" style={{ color: st === 'pasado' ? undefined : color }}>{aFecha(e.fechaInicio).getDate()}</div>
                               <div className="text-[10px] font-semibold uppercase text-[#64748B] mt-0.5">{fmt(e.fechaInicio, { month: 'short' })}</div>
                             </div>
                             <div className="min-w-0 flex-1">
@@ -278,6 +308,7 @@ function InfoPaesSection() {
                                 {e.porConfirmar && <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">por confirmar</span>}
                               </div>
                               {h && <div className="text-xs font-medium text-[#475569] tabular-nums mt-0.5 first-letter:uppercase">{h}</div>}
+                              {e.pruebas && <div className="flex flex-wrap gap-1.5 mt-1.5">{e.pruebas.map((id) => <ChipPrueba key={id} id={id} />)}</div>}
                               <p className="text-xs text-[#64748B] mt-1">{e.detalle}</p>
                               {st !== 'pasado' && (
                                 <div className="flex items-center justify-between gap-2 -mb-2">

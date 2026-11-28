@@ -3,6 +3,8 @@
 // (demre.cl/calendario, revisado el 2026-11-28). Para actualizarlo, cambia los datos aquí y
 // la fecha de `ACTUALIZADO`. Horas en Chile continental; Rapa Nui, una hora menos.
 
+import type { PruebaId } from './constants';
+
 export type TipoEvento = 'hito' | 'plazo' | 'rendicion' | 'publicacion';
 export type FaseId = 'inscripcion' | 'rendicion' | 'resultados' | 'postulacion' | 'matricula' | 'beneficios';
 
@@ -19,6 +21,7 @@ export interface EventoPaes {
   accion: string | null;
   linkAccion: string | null;
   porConfirmar?: boolean;
+  pruebas?: PruebaId[]; // pruebas que se rinden ese día (para pintarlas con su color)
   fuente: string;
 }
 
@@ -29,6 +32,7 @@ export interface FasePaes {
 }
 
 export interface PruebaDia {
+  id: PruebaId | null; // null: reconocimiento de salas
   prueba: string;
   horaInicio: string;
   duracionMinutos: number;
@@ -69,9 +73,9 @@ export const FASES: FasePaes[] = [
       { id: 'paes-invierno', titulo: 'PAES de Invierno', tipo: 'rendicion', fechaInicio: '2026-06-15', fechaFin: '2026-06-17', horaInicio: null, horaFin: null, importante: false, detalle: 'Aplicación de invierno del mismo Proceso de Admisión 2027.', accion: null, linkAccion: null, fuente: DEMRE },
       { id: 'apelacion-rendicion', titulo: 'Apelación a la rendición', tipo: 'plazo', fechaInicio: '2026-11-27', fechaFin: '2026-12-04', horaInicio: '09:00', horaFin: '13:00', importante: false, detalle: 'Periodo para apelar sobre tu rendición de la PAES Regular 2026. Cierra el 4 de diciembre a las 13:00.', accion: 'Revisa el procedimiento oficial', linkAccion: ACCESO_PAES, fuente: DEMRE },
       { id: 'reconocimiento-salas', titulo: 'Reconocimiento de salas', tipo: 'hito', fechaInicio: '2026-11-30', fechaFin: '2026-11-30', horaInicio: '12:00', horaFin: '13:00', importante: true, detalle: 'Para todas las personas inscritas: ubica tu local y tu sala antes de la primera prueba.', accion: 'Ve a tu local y revisa el recorrido', linkAccion: null, fuente: DEMRE },
-      { id: 'dia-1', titulo: 'PAES día 1: Matemática 2', tipo: 'rendicion', fechaInicio: '2026-11-30', fechaFin: '2026-11-30', horaInicio: '15:00', horaFin: null, importante: true, detalle: 'Competencia Matemática 2 (M2).', accion: 'Llega al menos 15 minutos antes', linkAccion: null, fuente: DEMRE },
-      { id: 'dia-2', titulo: 'PAES día 2: Lectora y Ciencias', tipo: 'rendicion', fechaInicio: '2026-12-01', fechaFin: '2026-12-01', horaInicio: '09:00', horaFin: null, importante: true, detalle: '09:00 Competencia Lectora · 15:00 Ciencias.', accion: 'Llega al menos 15 minutos antes', linkAccion: null, fuente: DEMRE },
-      { id: 'dia-3', titulo: 'PAES día 3: Matemática 1 e Historia', tipo: 'rendicion', fechaInicio: '2026-12-02', fechaFin: '2026-12-02', horaInicio: '09:00', horaFin: null, importante: true, detalle: '09:00 Competencia Matemática 1 (M1) · 15:00 Historia y Ciencias Sociales.', accion: 'Llega al menos 15 minutos antes', linkAccion: null, fuente: DEMRE },
+      { id: 'dia-1', titulo: 'PAES día 1: Matemática 2', tipo: 'rendicion', fechaInicio: '2026-11-30', fechaFin: '2026-11-30', horaInicio: '15:00', horaFin: null, importante: true, detalle: 'Competencia Matemática 2 (M2).', accion: 'Llega al menos 15 minutos antes', linkAccion: null, pruebas: ['m2'], fuente: DEMRE },
+      { id: 'dia-2', titulo: 'PAES día 2: Lectora y Ciencias', tipo: 'rendicion', fechaInicio: '2026-12-01', fechaFin: '2026-12-01', horaInicio: '09:00', horaFin: null, importante: true, detalle: '09:00 Competencia Lectora · 15:00 Ciencias.', accion: 'Llega al menos 15 minutos antes', linkAccion: null, pruebas: ['lectora', 'ciencias'], fuente: DEMRE },
+      { id: 'dia-3', titulo: 'PAES día 3: Matemática 1 e Historia', tipo: 'rendicion', fechaInicio: '2026-12-02', fechaFin: '2026-12-02', horaInicio: '09:00', horaFin: null, importante: true, detalle: '09:00 Competencia Matemática 1 (M1) · 15:00 Historia y Ciencias Sociales.', accion: 'Llega al menos 15 minutos antes', linkAccion: null, pruebas: ['m1', 'historia'], fuente: DEMRE },
     ],
   },
   {
@@ -112,16 +116,16 @@ export const FASES: FasePaes[] = [
 
 export const DIAS_RENDICION: DiaRendicion[] = [
   { fecha: '2026-11-30', pruebas: [
-    { prueba: 'Reconocimiento de salas', horaInicio: '12:00', duracionMinutos: 60, nota: 'Ubica tu sala' },
-    { prueba: 'Matemática 2 (M2)', horaInicio: '15:00', duracionMinutos: 140, nota: null },
+    { id: null, prueba: 'Reconocimiento de salas', horaInicio: '12:00', duracionMinutos: 60, nota: 'Ubica tu sala' },
+    { id: 'm2', prueba: 'Matemática 2 (M2)', horaInicio: '15:00', duracionMinutos: 140, nota: null },
   ] },
   { fecha: '2026-12-01', pruebas: [
-    { prueba: 'Competencia Lectora', horaInicio: '09:00', duracionMinutos: 150, nota: null },
-    { prueba: 'Ciencias', horaInicio: '15:00', duracionMinutos: 160, nota: 'Módulo común y electivo' },
+    { id: 'lectora', prueba: 'Competencia Lectora', horaInicio: '09:00', duracionMinutos: 150, nota: null },
+    { id: 'ciencias', prueba: 'Ciencias', horaInicio: '15:00', duracionMinutos: 160, nota: 'Módulo común y electivo' },
   ] },
   { fecha: '2026-12-02', pruebas: [
-    { prueba: 'Matemática 1 (M1)', horaInicio: '09:00', duracionMinutos: 140, nota: null },
-    { prueba: 'Historia y Ciencias Sociales', horaInicio: '15:00', duracionMinutos: 120, nota: null },
+    { id: 'm1', prueba: 'Matemática 1 (M1)', horaInicio: '09:00', duracionMinutos: 140, nota: null },
+    { id: 'historia', prueba: 'Historia y Ciencias Sociales', horaInicio: '15:00', duracionMinutos: 120, nota: null },
   ] },
 ];
 export const FUENTE_DIAS = ACCESO_PAES;
