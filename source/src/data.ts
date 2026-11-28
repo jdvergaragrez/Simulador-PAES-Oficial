@@ -10,6 +10,7 @@ import {
 } from './types';
 import { categoriasAlias, categoriaGenerica } from './categoriasAlias';
 import { ANIO_CORTES } from './constants';
+import { TABLAS_NEM } from './tablasNem';
 
 export const tablasPAES = {
   lectora: {0:100,1:149,2:172,3:193,4:214,5:234,6:253,7:269,8:284,9:298,10:313,11:330,12:347,13:361,14:373,15:383,16:393,17:404,18:417,19:432,20:447,21:461,22:472,23:480,24:487,25:495,26:504,27:516,28:531,29:546,30:560,31:571,32:580,33:587,34:594,35:603,36:614,37:629,38:644,39:659,40:671,41:680,42:689,43:699,44:711,45:725,46:741,47:758,48:772,49:786,50:799,51:814,52:832,53:852,54:871,55:892,56:913,57:936,58:963,59:991,60:1000} as Record<number, number>,
@@ -173,20 +174,12 @@ export function normalizar(s: string): string {
   return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-const nemAnchors = [[4.0,100],[5.0,450],[6.0,700],[6.4,828],[6.7,914],[6.9,970],[7.0,1000]];
-
-export function nemFromGrade(g: number, _grupo: GrupoEducativo = 'CH_DIURNO'): number {
-  if (isNaN(g) || g < 1.0) return 100;
-  if (g <= 4.0) return 100;
+// Puntaje NEM oficial según el promedio de notas y el grupo de egreso (tablas DEMRE, ver tablasNem.ts).
+// El promedio se redondea a la centésima, como en las tablas.
+export function nemFromGrade(g: number, grupo: GrupoEducativo = 'CH_DIURNO'): number {
+  if (isNaN(g) || g <= 4.0) return 100;
   if (g >= 7.0) return 1000;
-  for (let i = 0; i < nemAnchors.length - 1; i++) {
-    const [g1, p1] = nemAnchors[i];
-    const [g2, p2] = nemAnchors[i + 1];
-    if (g >= g1 && g <= g2) {
-      return Math.round(p1 + ((p2 - p1) * (g - g1)) / (g2 - g1));
-    }
-  }
-  return 100;
+  return TABLAS_NEM[grupo][Math.round(g * 100) - 400];
 }
 
 // Bonus curve (in points, added on top of the NEM score) based on the

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { calculatePonderado, carreraPorIndice, correctasEquivalentes, decodeState, encodeState, puntajePrueba, resolverCarreraLegacy } from './utils';
 import { categoriaGenerica } from './categoriasAlias';
-import { formatoTitulo, tablasPAES } from './data';
+import { formatoTitulo, nemFromGrade, tablasPAES } from './data';
+import { TABLAS_NEM } from './tablasNem';
 import { AppState, CarreraConDetalle, ElectiveType, Ponderacion } from './types';
 
 function carrera(electivaTipo: ElectiveType, w: Partial<Ponderacion>): CarreraConDetalle {
@@ -164,5 +165,27 @@ describe('nombres de categoría', () => {
     expect(formatoTitulo('INGENIERÍA EN ALIMENTOS')).toBe('Ingeniería en Alimentos');
     expect(formatoTitulo('PEDAGOGÍA EN EDUCACIÓN BÁSICA CON MENCIÓN')).toBe('Pedagogía en Educación Básica con Mención');
     expect(formatoTitulo('DE LA ÑUBLE Y M/LENGUAJE')).toBe('De la Ñuble y M/Lenguaje');
+  });
+});
+
+describe('NEM oficial DEMRE', () => {
+  it('usa la tabla de cada grupo de egreso', () => {
+    expect(nemFromGrade(4.0)).toBe(100);
+    expect(nemFromGrade(5.0)).toBe(415);
+    expect(nemFromGrade(6.0)).toBe(713);
+    expect(nemFromGrade(6.5)).toBe(856);
+    expect(nemFromGrade(7.0)).toBe(1000);
+    expect(nemFromGrade(5.0, 'ADULTOS')).toBe(419);
+    expect(nemFromGrade(5.0, 'TECNICO_PROFESIONAL')).toBe(418);
+  });
+
+  it('redondea el promedio a la centésima y cubre todo el rango', () => {
+    expect(nemFromGrade(6.004)).toBe(713);
+    expect(nemFromGrade(6.005)).toBe(716);
+    expect(nemFromGrade(3.5)).toBe(100);
+    for (const t of Object.values(TABLAS_NEM)) {
+      expect(t).toHaveLength(301);
+      expect(t.every((v, i) => i === 0 || v >= t[i - 1])).toBe(true);
+    }
   });
 });
