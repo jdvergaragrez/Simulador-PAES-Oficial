@@ -23,13 +23,15 @@ function TopBar() {
 
   const dias = Math.floor(diff / 86400000);
   const horas = Math.floor((diff % 86400000) / 3600000);
+  const cuanto = dias > 0 ? `${dias} ${dias === 1 ? 'día' : 'días'} y ${horas} h` : `${horas} h`;
+  const falta = dias === 1 || (dias === 0 && horas === 1) ? 'Falta' : 'Faltan';
 
   return (
     <div className="flex items-center justify-between gap-3 text-sm">
       <div className="flex items-center gap-2 min-w-0 text-[#475569]">
         <CalendarDays size={16} className="shrink-0 text-[#94A3B8]" />
         <span className="truncate">
-          Faltan <strong className="font-semibold text-[#0F172A] tabular-nums">{dias} días y {horas} h</strong> para la PAES
+          {falta} <strong className="font-semibold text-[#0F172A] tabular-nums">{cuanto}</strong> para la PAES
         </span>
       </div>
       <span className="hidden sm:block shrink-0 text-xs text-[#94A3B8] first-letter:uppercase">{FORMATO_FECHA.format(PAES)}</span>

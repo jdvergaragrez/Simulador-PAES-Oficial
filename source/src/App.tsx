@@ -28,6 +28,7 @@ const CompareSection = lazy(() => import('./components/CompareSection'));
 const BuscadorSection = lazy(() => import('./components/BuscadorSection'));
 const CareerDetailModal = lazy(() => import('./components/CareerDetailModal'));
 const EnsayosSection = lazy(() => import('./components/EnsayosSection'));
+const InfoPaesSection = lazy(() => import('./components/InfoPaesSection'));
 const SimuladorInversoSection = lazy(() => import('./components/SimuladorInversoSection'));
 const TestVocacionalSection = lazy(() => import('./components/TestVocacionalSection'));
 const PostulacionSection = lazy(() => import('./components/PostulacionSection'));
@@ -78,7 +79,7 @@ export default function App() {
   const [catalogoError, setCatalogoError] = useState(false);
 
   // El catálogo se descarga recién cuando una sección lo necesita ("Mis ensayos" no lo usa).
-  const necesitaCatalogo = activeTab !== 'ensayos';
+  const necesitaCatalogo = activeTab !== 'ensayos' && activeTab !== 'calendario';
   const cargarCatalogo = useCallback(() => {
     setCatalogoError(false);
     loadCatalogo().then(setCatalogo, () => setCatalogoError(true));
@@ -515,6 +516,12 @@ export default function App() {
                 onOpenDetail={setDetailCarrera}
               />
               </>}
+            </div>
+          )}
+
+          {activeTab === 'calendario' && (
+            <div className="max-w-[880px]">
+              <InfoPaesSection />
             </div>
           )}
 

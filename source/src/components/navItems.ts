@@ -1,6 +1,6 @@
-import { ClipboardCheck, Target, Undo2, Search, Scale, Compass, ChartLine, Share2, ListOrdered, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Target, Undo2, Search, Scale, Compass, ChartLine, Share2, ListOrdered, type LucideIcon } from 'lucide-react';
 
-export type NavId = 'puntaje' | 'oficial' | 'postulacion' | 'inverso' | 'buscar' | 'comparar' | 'vocacional' | 'ensayos' | 'compartir';
+export type NavId = 'puntaje' | 'oficial' | 'postulacion' | 'inverso' | 'buscar' | 'comparar' | 'vocacional' | 'ensayos' | 'compartir' | 'calendario';
 
 export interface NavItem {
   id: NavId;
@@ -18,6 +18,7 @@ export const NAV_ITEMS: Record<NavId, NavItem> = {
   buscar: { id: 'buscar', label: 'Buscar carrera', short: 'Buscar', icon: Search },
   comparar: { id: 'comparar', label: 'Comparar', short: 'Comparar', icon: Scale },
   vocacional: { id: 'vocacional', label: 'Test vocacional', short: 'Vocacional', icon: Compass },
+  calendario: { id: 'calendario', label: 'Calendario PAES', short: 'Calendario', icon: CalendarDays },
   ensayos: { id: 'ensayos', label: 'Mis ensayos', short: 'Ensayos', icon: ChartLine },
   compartir: { id: 'compartir', label: 'Guardar y compartir', short: 'Compartir', icon: Share2 },
 };
@@ -25,7 +26,7 @@ export const NAV_ITEMS: Record<NavId, NavItem> = {
 export const NAV_GRUPOS: { titulo: string; items: NavId[] }[] = [
   { titulo: 'Calcular', items: ['puntaje', 'oficial', 'postulacion', 'inverso'] },
   { titulo: 'Explorar', items: ['buscar', 'comparar', 'vocacional'] },
-  { titulo: 'Planificar', items: ['ensayos', 'compartir'] },
+  { titulo: 'Planificar', items: ['calendario', 'ensayos', 'compartir'] },
 ];
 
 // Accesos fijos de la barra inferior en celular; el resto va en "Más".
