@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { School, Star, MapPin, Users, Check, TriangleAlert, CircleX, Minus, type LucideIcon } from 'lucide-react';
 import Card from './Card';
+import { EncabezadoTarjeta } from './EncabezadoSeccion';
 import { displayNombreUniversidad } from '../data';
 import { calculatePonderado, PuntajesDirectos } from '../utils';
 import { CarrerasPorCategoria, CarreraConDetalle } from '../types';
@@ -103,15 +104,9 @@ function CompatibilitySection({
 
   return (
     <Card id="section-compatibilidad" className="space-y-5">
-      <div>
-        <div className="flex items-center gap-2">
-          <School size={18} className="text-[#64748B]" />
-          <h3 className="text-base font-semibold text-[#0F172A]">Una carrera en todas sus universidades</h3>
-        </div>
-        <p className="text-xs text-[#64748B] mt-1.5">
-          Busca una carrera y compara dónde te conviene postular según tu ponderado y el corte {ANIO_CORTES} · Admisión {anioAdmision}.
-        </p>
-      </div>
+      <EncabezadoTarjeta icono={School} titulo="Una carrera en todas sus universidades">
+        Busca una carrera y compara dónde te conviene postular según tu ponderado y el corte {ANIO_CORTES} · Admisión {anioAdmision}.
+      </EncabezadoTarjeta>
 
       <SearchableSelect
         options={opciones}

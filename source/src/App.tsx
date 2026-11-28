@@ -6,6 +6,7 @@ import { loadCatalogo, Catalogo } from './data';
 import { categoriaGenerica } from './categoriasAlias';
 import { areaDeCarrera, AREA_LABEL, AREA_TINTE } from './areas';
 import CatalogoCargando from './components/CatalogoCargando';
+import EncabezadoSeccion from './components/EncabezadoSeccion';
 import { calculatePonderado, encodeState, decodeState, puntajePrueba, PuntajesDirectos, EstadoDecodificado, resolverCarreraLegacy } from './utils';
 import { ANIO_CORTES, PRUEBAS_ORDEN, PruebaId, ESTADOS, estadoCorte } from './constants';
 
@@ -455,6 +456,7 @@ export default function App() {
 
           {activeTab === 'comparar' && (
             <div className="max-w-[880px] space-y-6">
+              <EncabezadoSeccion titulo="Comparar">Mira una carrera en todas sus universidades o compara hasta 3 opciones lado a lado.</EncabezadoSeccion>
               {!catalogo ? <CatalogoCargando error={catalogoError} onRetry={cargarCatalogo} /> : <>
               <CompatibilitySection
                 porCategoria={catalogo.porCategoria}

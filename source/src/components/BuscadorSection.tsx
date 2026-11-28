@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Star, ChevronDown, MapPin, Users, Info, Check, Clock, TrendingUp, X, Landmark } from 'lucide-react';
 import { EstadoBadge, Resaltado } from './BusquedaUI';
 import Card from './Card';
+import EncabezadoSeccion from './EncabezadoSeccion';
 import { CarreraConDetalle } from '../types';
 import { calculatePonderado, PuntajesDirectos } from '../utils';
 import { displayNombreUniversidad } from '../data';
@@ -253,17 +254,11 @@ function BuscadorSection({
   };
 
   return (
+    <div className="space-y-6">
+    <EncabezadoSeccion titulo="Buscar carrera">
+      Busca entre {conPonderacion.length.toLocaleString('es-CL')} carreras por nombre, universidad o sigla (uc, usach, udec…) · Admisión {anioAdmision}.
+    </EncabezadoSeccion>
     <Card id="section-buscador" className="space-y-5">
-      <div>
-        <div className="flex items-center gap-2">
-          <Search size={18} className="text-[#64748B]" />
-          <h3 className="text-base font-semibold text-[#0F172A]">Explora todo el catálogo</h3>
-        </div>
-        <p className="text-xs text-[#64748B] mt-1.5">
-          Busca entre <strong className="font-semibold text-[#0F172A]">{conPonderacion.length.toLocaleString('es-CL')}</strong> carreras
-          por nombre, universidad o sigla (uc, usach, udec…) · Admisión {anioAdmision}.
-        </p>
-      </div>
 
       {/* Search input */}
       <div className="relative">
@@ -417,6 +412,7 @@ function BuscadorSection({
         </p>
       )}
     </Card>
+    </div>
   );
 }
 

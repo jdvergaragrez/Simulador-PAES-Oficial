@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Undo2, Check, TriangleAlert, Flag } from 'lucide-react';
+import { Check, TriangleAlert, Flag } from 'lucide-react';
 import Card from './Card';
+import EncabezadoSeccion from './EncabezadoSeccion';
 import { displayNombreUniversidad } from '../data';
 import { calculatePonderado, correctasActuales, sinPrueba, tablaPrueba, PuntajesDirectos } from '../utils';
 import { CarrerasPorCategoria, CarreraConDetalle } from '../types';
@@ -92,16 +93,11 @@ function SimuladorInversoSection({
   const pv = PRUEBAS[variable];
 
   return (
+    <div className="space-y-6">
+    <EncabezadoSeccion titulo="Simulador inverso">
+      Elige tu carrera meta y una prueba: con tus notas y el resto de tus puntajes (Mi puntaje) calculamos cuántas respuestas correctas te faltan · Admisión {anioAdmision}.
+    </EncabezadoSeccion>
     <Card className="space-y-5">
-      <div>
-        <div className="flex items-center gap-2">
-          <Undo2 size={18} className="text-[#64748B]" />
-          <h3 className="text-base font-semibold text-[#0F172A]">Cuánto necesitas para tu meta</h3>
-        </div>
-        <p className="text-xs text-[#64748B] mt-1.5">
-          Elige tu carrera meta y una prueba a resolver. Fijamos tus notas y el resto de tus puntajes actuales (Mi puntaje) y calculamos lo que te falta · Admisión {anioAdmision}.
-        </p>
-      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
@@ -186,6 +182,7 @@ function SimuladorInversoSection({
         </>
       )}
     </Card>
+    </div>
   );
 }
 

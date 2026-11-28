@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { Columns3, X, Plus, MapPin, Check, TriangleAlert, CircleX, Minus, type LucideIcon } from 'lucide-react';
 import Card from './Card';
+import { EncabezadoTarjeta } from './EncabezadoSeccion';
 import MarcaCorte from './MarcaCorte';
 import { displayNombreUniversidad } from '../data';
 import { calculatePonderado, carreraPorIndice, PuntajesDirectos } from '../utils';
@@ -105,15 +106,9 @@ function CompareSection({
 
   return (
     <Card id="section-comparar" className="space-y-5">
-      <div>
-        <div className="flex items-center gap-2">
-          <Columns3 size={18} className="text-[#64748B]" />
-          <h3 className="text-base font-semibold text-[#0F172A]">Compara lado a lado</h3>
-        </div>
-        <p className="text-xs text-[#64748B] mt-1.5">
-          Elige hasta 3 combinaciones de carrera y universidad para compararlas al mismo tiempo.
-        </p>
-      </div>
+      <EncabezadoTarjeta icono={Columns3} titulo="Compara lado a lado">
+        Elige hasta 3 combinaciones de carrera y universidad para compararlas al mismo tiempo.
+      </EncabezadoTarjeta>
 
       {/* Searchable pickers */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
