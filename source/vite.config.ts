@@ -22,7 +22,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
   <url><loc>${SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
 </urlset>
 `;
-  // App instalable: nombre, colores e íconos (public/icons, fuente en scripts/pwa/icono.html).
+  // App instalable: nombre, colores e íconos (public/icons; fuentes del logo en scripts/logo).
   const manifest = JSON.stringify({
     name: MARCA,
     short_name: MARCA,
@@ -61,7 +61,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
       async handler(_opts, bundle) {
         // Sin repetidos: cache.addAll() falla entero si una URL aparece dos veces.
         const precache = [...new Set(['/', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')).map((f) => `/${f}`),
-          '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/manifest.webmanifest'])];
+          '/favicon.svg', '/favicon.ico', '/icons/simulapaes-icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/manifest.webmanifest'])];
         for (const [fileName, [source]] of Object.entries(files)) {
           if (fileName !== 'sitemap.xml') this.emitFile({ type: 'asset', fileName, source });
         }
