@@ -189,7 +189,7 @@ function HeroCard({ score, targetCareer, categoriaDisplay, targetUni, isEmpty, a
             <div
               className="absolute left-1/2 top-1/2 w-[3px] h-[22px] -ml-[1.5px] -mt-[11px] rounded-full bg-[#0F172A]"
               style={{ transform: `rotate(${angCorte + 90}deg) translateY(-${R}px)` }}
-              title={`Corte ${anioCortes}: ${fmt(corte!)}`}
+              title={`Corte admisión ${anioCortes} (referencia): ${fmt(corte!)}`}
             />
           )}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -219,7 +219,7 @@ function HeroCard({ score, targetCareer, categoriaDisplay, targetUni, isEmpty, a
 
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-[#F2F4F7] px-3 py-2">
-              <div className="text-[10px] text-[#94A3B8]">Corte {anioCortes}</div>
+              <div className="text-[10px] text-[#94A3B8]">Corte admisión {anioCortes} (referencia)</div>
               <div className="text-sm font-semibold tabular-nums text-[#0F172A]">{corte !== null ? fmt(corte) : 'Sin dato'}</div>
             </div>
             <div className="rounded-xl bg-[#F2F4F7] px-3 py-2">

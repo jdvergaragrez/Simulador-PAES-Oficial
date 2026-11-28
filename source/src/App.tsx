@@ -211,7 +211,15 @@ export default function App() {
   const handleDirectoChange = useCallback((prueba: PruebaId, valor: string) => {
     setState((prev) => ({ ...prev, puntajesDirectos: { ...prev.puntajesDirectos, [prueba]: valor } }));
   }, []);
-  const handleElegirCarrera = useCallback((c: CarreraConDetalle) => setState((prev) => ({ ...prev, targetCareer: c.categoria, targetCarreraId: c.id })), []);
+  const irAlHero = useRef(false);
+  const handleElegirCarrera = useCallback((c: CarreraConDetalle) => {
+    setState((prev) => ({ ...prev, targetCareer: c.categoria, targetCarreraId: c.id }));
+    // Si viene del botón Simular, después de elegir la carrera se muestra la tarjeta de resultado.
+    if (irAlHero.current) {
+      irAlHero.current = false;
+      setTimeout(() => heroRef.current?.scrollIntoView({ block: 'start' }), 120);
+    }
+  }, []);
   const handleToggleFav = useCallback((carreraId: string) => {
     setState((prev) => ({
       ...prev,
@@ -224,6 +232,16 @@ export default function App() {
     setState((prev) => ({ ...prev, puntajesOficiales: { ...prev.puntajesOficiales, [campo]: valor } }));
   }, []);
   const handleOficialBorrar = useCallback(() => setState((prev) => ({ ...prev, puntajesOficiales: {} })), []);
+  // Botones bajo los puntajes oficiales: Postular lleva a Mi postulación; Simular pregunta la carrera
+  // y arma la tarjeta de resultado con esos puntajes.
+  const [preguntarCarrera, setPreguntarCarrera] = useState(false);
+  const handlePostular = useCallback(() => setActiveTab('postulacion'), []);
+  const handleSimular = useCallback(() => {
+    setHeroOficial(true);
+    irAlHero.current = true;
+    setPreguntarCarrera(true);
+  }, []);
+  const carreraPreguntada = useCallback(() => setPreguntarCarrera(false), []);
 
   const handleCompareSlotChange = useCallback((slotIndex: number, value: string) => {
     setState((prev) => {
@@ -257,6 +275,26 @@ export default function App() {
 
   const isEmpty = finalNemScore === 0 && finalRankingScore === 0 && !PRUEBAS_ORDEN.some(pruebaIngresada);
 
+  // Puntajes oficiales (Prueba oficial). Mi postulación los usa primero; la tarjeta de resultado, al tocar Simular.
+  const oficiales = useMemo(() => {
+    const o = state.puntajesOficiales ?? {};
+    const pruebas: PuntajesDirectos = {};
+    for (const p of PRUEBAS_ORDEN) {
+      const v = directoValido(o[p]);
+      if (v !== null) pruebas[p] = v;
+    }
+    const nem = directoValido(o.nem);
+    const ranking = directoValido(o.ranking);
+    return { pruebas, nem, ranking, hay: nem !== null || ranking !== null || Object.keys(pruebas).length > 0 };
+  }, [state.puntajesOficiales]);
+  // Tarjeta de resultado con los puntajes oficiales (botón Simular); lo que falte, de Mi puntaje.
+  const [heroOficial, setHeroOficial] = useState(false);
+  const usarOficialHero = heroOficial && oficiales.hay;
+  const nemHero = usarOficialHero ? oficiales.nem ?? finalNemScore : finalNemScore;
+  const rankingHero = usarOficialHero ? oficiales.ranking ?? finalRankingScore : finalRankingScore;
+  const directosHero = useMemo(() => (usarOficialHero ? { ...directos, ...oficiales.pruebas } : directos), [usarOficialHero, directos, oficiales]);
+  const isEmptyHero = isEmpty && !usarOficialHero;
+
   // Categoría objetivo: si la guardada no existe en el catálogo queda vacía (sin elegir otra por el usuario).
   const resolvedCareer = useMemo(() => {
     if (!catalogo) return state.targetCareer;
@@ -269,8 +307,8 @@ export default function App() {
 
   const targetPonderado = targetUni
     ? calculatePonderado(
-        finalNemScore,
-        finalRankingScore,
+        nemHero,
+        rankingHero,
         state.scores.lectora,
         state.scores.m1,
         state.scores.m2,
@@ -278,9 +316,13 @@ export default function App() {
         state.scores.historia,
         state.cienciasModule,
         targetUni,
-        directos
+        directosHero
       )
     : null;
+  const puntajesHero = useMemo(() => {
+    if (!usarOficialHero) return puntajes;
+    return { ...puntajes, ...oficiales.pruebas } as Record<PruebaId, number>;
+  }, [usarOficialHero, puntajes, oficiales]);
 
   const pesosObjetivo = useMemo(() => {
     const w = targetUni?.ponderacion;
@@ -304,18 +346,6 @@ export default function App() {
     [isEmpty, finalNemScore, finalRankingScore, state.scores, state.cienciasModule, directos]
   );
 
-  // Mi postulación: primero los puntajes oficiales; lo que no esté se completa con los de Mi puntaje.
-  const oficiales = useMemo(() => {
-    const o = state.puntajesOficiales ?? {};
-    const pruebas: PuntajesDirectos = {};
-    for (const p of PRUEBAS_ORDEN) {
-      const v = directoValido(o[p]);
-      if (v !== null) pruebas[p] = v;
-    }
-    const nem = directoValido(o.nem);
-    const ranking = directoValido(o.ranking);
-    return { pruebas, nem, ranking, hay: nem !== null || ranking !== null || Object.keys(pruebas).length > 0 };
-  }, [state.puntajesOficiales]);
   const ponderadoPostulacion = useCallback(
     (c: CarreraConDetalle) => {
       if (!oficiales.hay) return ponderadoObjetivo(c);
@@ -419,13 +449,15 @@ export default function App() {
                     favoritos={state.favoritos}
                     ponderadoDe={ponderadoObjetivo}
                     onElegir={handleElegirCarrera}
+                    preguntar={preguntarCarrera}
+                    onPreguntado={carreraPreguntada}
                   /> : <CatalogoCargando error={catalogoError} onRetry={cargarCatalogo} />}
                 </div>
               </section>
 
               <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
                 <div className="space-y-6 min-w-0">
-                  <ResultadosOficiales valores={state.puntajesOficiales ?? {}} onCambiar={handleOficialChange} onBorrar={handleOficialBorrar} abrir={irAOficial} onAbierta={oficialAbierta} />
+                  <ResultadosOficiales valores={state.puntajesOficiales ?? {}} onCambiar={handleOficialChange} onBorrar={handleOficialBorrar} onPostular={handlePostular} onSimular={handleSimular} abrir={irAOficial} onAbierta={oficialAbierta} />
                   <GradeInputs
                     g1={state.grades.g1}
                     g2={state.grades.g2}
@@ -452,18 +484,24 @@ export default function App() {
                   />
                 </div>
 
-                <div ref={heroRef} className="xl:sticky xl:top-6 xl:row-span-2 min-w-0">
+                <div ref={heroRef} className="xl:sticky xl:top-6 xl:row-span-2 min-w-0 scroll-mt-4 space-y-2">
+                  {usarOficialHero && (
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-[#EAF2FE] pl-4 pr-1 text-xs font-medium text-[#1E40AF]">
+                      <span className="py-2">Con tus puntajes oficiales</span>
+                      <button onClick={() => setHeroOficial(false)} className="min-h-[44px] px-3 underline underline-offset-2 cursor-pointer">Usar los simulados</button>
+                    </div>
+                  )}
                   {catalogo ? <HeroCard
                     score={targetPonderado}
                     targetCareer={resolvedCareer}
                     categoriaDisplay={catalogo.categoriaDisplay}
                     targetUni={targetUni}
-                    isEmpty={isEmpty}
+                    isEmpty={isEmptyHero}
                     anioCortes={catalogo.anioCortes}
-                    puntajes={puntajes}
-                    m2Ingresada={pruebaIngresada('m2')}
-                    nemScore={finalNemScore}
-                    rankingScore={finalRankingScore}
+                    puntajes={puntajesHero}
+                    m2Ingresada={pruebaIngresada('m2') || (usarOficialHero && oficiales.pruebas.m2 !== undefined)}
+                    nemScore={nemHero}
+                    rankingScore={rankingHero}
                   /> : <CatalogoCargando error={catalogoError} onRetry={cargarCatalogo} compact />}
                   {catalogo && targetUni && !isEmpty && (
                     <div className="mt-6">

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronUp, ChevronDown, X, Check, Clock, Minus, CircleX, ListOrdered, Info } from 'lucide-react';
+import { ChevronUp, ChevronDown, X, Check, Clock, Minus, CircleX, ListOrdered, Info, TriangleAlert, ExternalLink } from 'lucide-react';
 import Card from './Card';
 import { SelectorCarrera } from './TargetSelector';
 import { CarreraConDetalle, CarrerasPorCategoria } from '../types';
@@ -95,6 +95,40 @@ function PostulacionSection({ carreras, porCategoria, categoriaDisplay, favorito
         <p className="text-sm text-[#64748B] mt-1 max-w-xl">
           Ordena hasta {MAX} carreras como las pondrías en tu postulación y mira en cuál quedarías con tus puntajes.
         </p>
+        <div className="mt-4 rounded-2xl bg-[#FEF3C7] text-[#92400E] text-sm px-4 py-3 flex items-start gap-2">
+          <TriangleAlert size={16} className="shrink-0 mt-0.5" aria-hidden />
+          <span>
+            <strong className="font-semibold">Esta no es tu postulación oficial.</strong> Es una simulación para ordenar tus opciones.
+            La postulación real se hace en el portal del DEMRE.
+          </span>
+        </div>
+        <details className="group mt-3 rounded-2xl border border-[#E8ECF1] bg-white">
+          <summary className="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 min-h-[48px] px-4 cursor-pointer text-sm font-semibold text-[#2563EB]">
+            Cómo postular oficialmente
+            <ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="px-4 pb-4">
+            <div className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">Paso a paso en el portal</div>
+            <ol className="mt-2 space-y-2.5 list-decimal pl-5 marker:text-[#2563EB] marker:font-semibold text-sm text-[#0F172A]">
+              <li><strong>Ingresa a la plataforma:</strong> entra al Portal de Postulación del DEMRE con tu cédula de identidad o pasaporte y la contraseña que creaste al inscribirte en la PAES.</li>
+              <li><strong>Revisa tus datos:</strong> verifica tus puntajes PAES, NEM y Ranking.</li>
+              <li><strong>Elige tus carreras:</strong> selecciona hasta 20 carreras entre las universidades adscritas.</li>
+              <li><strong>Ordena por preferencia:</strong> pon primero tu opción favorita y sigue en orden decreciente. El sistema te asigna la primera opción donde alcances cupo y descarta las de más abajo.</li>
+              <li><strong>Confirma y guarda:</strong> valida la postulación con tu contraseña (si no confirmas, no es válida) y descarga o imprime tu comprobante.</li>
+            </ol>
+            <a
+              href="https://resultadospostulacion.demre.cl/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center justify-center gap-2 w-full sm:w-auto h-11 px-5 rounded-full bg-[#2563EB] text-white text-sm font-semibold"
+            >
+              Ir al portal del DEMRE <ExternalLink size={14} aria-hidden />
+            </a>
+            <p className="mt-2 text-[11px] text-[#94A3B8]">
+              ¿No carga? Entra desde <a href="https://demre.cl" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">demre.cl</a>
+            </p>
+          </div>
+        </details>
         {!sinPuntajes && (
           <p className="inline-flex items-start gap-1.5 mt-3 text-xs font-medium text-[#1E40AF] bg-[#EEF4FF] rounded-2xl px-3 py-2">
             <Info size={13} className="shrink-0 mt-px" aria-hidden />

@@ -11,6 +11,8 @@ interface Props {
   valores: Partial<Record<CampoOficial, string>>;
   onCambiar: (campo: CampoOficial, valor: string) => void;
   onBorrar: () => void;
+  onPostular: () => void;
+  onSimular: () => void;
   // Desde el menú "Prueba oficial": abre la tarjeta, la deja a la vista y avisa con onAbierta.
   abrir?: boolean;
   onAbierta?: () => void;
@@ -25,7 +27,7 @@ const CAMPOS: { id: Campo; label: string }[] = [
 
 // Formulario para escribir los puntajes oficiales de DEMRE (100 a 1000). Se guardan aparte de los
 // puntajes simulados y Mi postulación los usa primero.
-function ResultadosOficiales({ valores, onCambiar, onBorrar, abrir = false, onAbierta }: Props) {
+function ResultadosOficiales({ valores, onCambiar, onBorrar, onPostular, onSimular, abrir = false, onAbierta }: Props) {
   const [abierto, setAbierto] = useState(abrir);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -97,6 +99,14 @@ function ResultadosOficiales({ valores, onCambiar, onBorrar, abrir = false, onAb
                 Borrar puntajes oficiales
               </button>
             )}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <button onClick={onPostular} className="h-11 rounded-full bg-[#2563EB] text-white text-sm font-semibold cursor-pointer">
+              Postular
+            </button>
+            <button onClick={onSimular} className="h-11 rounded-full border border-[#BFDBFE] text-[#1E40AF] text-sm font-semibold hover:bg-[#EAF2FE] cursor-pointer">
+              Simular
+            </button>
           </div>
         </div>
       )}

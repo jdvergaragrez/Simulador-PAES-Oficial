@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, Star, Clock, ChevronLeft, ChevronRight, X, ListOrdered, Pencil } from 'lucide-react';
 import Card from './Card';
 import StepHeader from './StepHeader';
@@ -17,6 +17,9 @@ interface TargetSelectorProps {
   // Ponderado del usuario en una carrera, o null si aún no ingresa puntajes.
   ponderadoDe: (c: CarreraConDetalle) => number | null;
   onElegir: (carrera: CarreraConDetalle) => void;
+  // Desde el botón Simular: abre el buscador, lo deja a la vista y pregunta qué carrera quiere estudiar.
+  preguntar?: boolean;
+  onPreguntado?: () => void;
 }
 
 type Modo = 'buscar' | 'pasos';
@@ -315,6 +318,8 @@ function TargetSelector({
   favoritos,
   ponderadoDe,
   onElegir,
+  preguntar = false,
+  onPreguntado,
 }: TargetSelectorProps) {
   const elegida = useMemo(() => carreras.find((c) => c.id === targetCarreraId) ?? null, [carreras, targetCarreraId]);
   // Carrera guardada sin universidad (p. ej. un enlace antiguo): se abre directo en el paso 2.
@@ -327,9 +332,29 @@ function TargetSelector({
     setAbierto(!elegida);
   }, [elegida]);
 
+  const ref = useRef<HTMLDivElement>(null);
+  const [pregunta, setPregunta] = useState(false);
+  useEffect(() => {
+    if (!preguntar) return;
+    setAbierto(true);
+    setPregunta(true);
+    const t = setTimeout(() => {
+      ref.current?.scrollIntoView({ block: 'start' });
+      ref.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus({ preventScroll: true });
+      onPreguntado?.();
+    }, 80);
+    return () => clearTimeout(t);
+  }, [preguntar, onPreguntado]);
+
   return (
+    <div ref={ref} className="scroll-mt-4">
     <Card id="section-objetivo" className="space-y-4">
       <StepHeader n={1} title="¿Dónde quieres postular?" description="Escribe carrera y universidad (ej: medicina uc) o elígelas por pasos." />
+      {pregunta && abierto && (
+        <p className="rounded-xl bg-[#EAF2FE] text-[#1E40AF] text-sm font-semibold px-4 py-3">
+          ¿Qué carrera quieres estudiar? Elígela y armamos tu resultado con tus puntajes oficiales.
+        </p>
+      )}
 
       {elegida && !abierto && (
         <div className="flex items-center justify-between gap-3 bg-[#F2F4F7] rounded-xl px-4 py-3">
@@ -359,10 +384,11 @@ function TargetSelector({
           ponderadoDe={ponderadoDe}
           carreraInicial={carreraPendiente}
           onCerrar={elegida ? () => setAbierto(false) : undefined}
-          onElegir={(c) => { onElegir(c); setAbierto(false); }}
+          onElegir={(c) => { onElegir(c); setAbierto(false); setPregunta(false); }}
         />
       )}
     </Card>
+    </div>
   );
 }
 
