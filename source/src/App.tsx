@@ -7,6 +7,7 @@ import { categoriaGenerica } from './categoriasAlias';
 import { areaDeCarrera, AREA_LABEL, AREA_TINTE } from './areas';
 import CatalogoCargando from './components/CatalogoCargando';
 import EncabezadoSeccion from './components/EncabezadoSeccion';
+import ResultadosOficiales, { PuntajesOficiales } from './components/ResultadosOficiales';
 import { calculatePonderado, encodeState, decodeState, puntajePrueba, PuntajesDirectos, EstadoDecodificado, resolverCarreraLegacy } from './utils';
 import { ANIO_CORTES, PRUEBAS_ORDEN, PruebaId, ESTADOS, estadoCorte } from './constants';
 
@@ -192,6 +193,20 @@ export default function App() {
     }));
   }, []);
 
+  // Resultados oficiales DEMRE: las pruebas con puntaje pasan a modo "Puntaje" y el NEM oficial reemplaza al calculado.
+  const handleResultadosOficiales = useCallback((r: PuntajesOficiales) => {
+    setState((prev) => {
+      const pruebas = Object.keys(r.pruebas) as PruebaId[];
+      return {
+        ...prev,
+        modoPuntaje: [...new Set([...prev.modoPuntaje, ...pruebas])],
+        puntajesDirectos: { ...prev.puntajesDirectos, ...Object.fromEntries(pruebas.map((k) => [k, String(r.pruebas[k])])) },
+        ...(r.nem !== null && { manualNem: String(r.nem), grades: { g1: '', g2: '', g3: '', g4: '' } }),
+        ...(r.ranking !== null && { manualRanking: String(r.ranking) }),
+      };
+    });
+  }, []);
+
   const handleCompareSlotChange = useCallback((slotIndex: number, value: string) => {
     setState((prev) => {
       const updated = [...prev.compareSlots];
@@ -370,6 +385,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
                 <div className="space-y-6 min-w-0">
+                  <ResultadosOficiales onAplicar={handleResultadosOficiales} />
                   <GradeInputs
                     g1={state.grades.g1}
                     g2={state.grades.g2}
