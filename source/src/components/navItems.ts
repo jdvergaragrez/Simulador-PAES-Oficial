@@ -30,4 +30,4 @@ export const NAV_GRUPOS: { titulo: string; items: NavId[] }[] = [
 ];
 
 // Accesos fijos de la barra inferior en celular; el resto va en "Más".
-export const NAV_MOVIL: NavId[] = ['puntaje', 'ensayos', 'buscar'];
+export const NAV_MOVIL: NavId[] = ['puntaje', 'calendario', 'buscar'];
