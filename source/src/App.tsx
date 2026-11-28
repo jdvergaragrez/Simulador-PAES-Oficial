@@ -63,6 +63,15 @@ export default function App() {
   const [state, setState] = useState<AppState>(INITIAL_STATE);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<NavId>('puntaje');
+  // "Prueba oficial" del menú lleva a Mi puntaje y abre la tarjeta de resultados oficiales.
+  const [irAOficial, setIrAOficial] = useState(false);
+  const navegar = useCallback((id: NavId) => {
+    if (id === 'oficial') {
+      setActiveTab('puntaje');
+      setIrAOficial(true);
+    } else setActiveTab(id);
+  }, []);
+  const oficialAbierta = useCallback(() => setIrAOficial(false), []);
   const [detailCarrera, setDetailCarrera] = useState<CarreraConDetalle | null>(null);
   const [dark, setDark] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
@@ -354,8 +363,8 @@ export default function App() {
     <>
       <Analytics />
       <div className="min-h-dvh bg-[#F7F8FA] font-sans text-[#0F172A] selection:bg-blue-100">
-      <Sidebar active={activeTab} onChange={setActiveTab} dark={dark} onToggleDark={toggleDark} />
-      <MobileNav active={activeTab} onChange={setActiveTab} dark={dark} onToggleDark={toggleDark} />
+      <Sidebar active={activeTab} onChange={navegar} dark={dark} onToggleDark={toggleDark} />
+      <MobileNav active={activeTab} onChange={navegar} dark={dark} onToggleDark={toggleDark} />
       <div className="lg:pl-64">
       <div className="max-w-[1180px] mx-auto px-4 md:px-8 pt-4 md:pt-8 pb-28 lg:pb-16 space-y-6">
         <TopBar />
@@ -399,7 +408,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
                 <div className="space-y-6 min-w-0">
-                  <ResultadosOficiales onAplicar={handleResultadosOficiales} />
+                  <ResultadosOficiales onAplicar={handleResultadosOficiales} abrir={irAOficial} onAbierta={oficialAbierta} />
                   <GradeInputs
                     g1={state.grades.g1}
                     g2={state.grades.g2}

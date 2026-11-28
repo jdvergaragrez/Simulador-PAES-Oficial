@@ -1,6 +1,6 @@
-import { Target, Undo2, Search, Scale, Compass, ChartLine, Share2, ListOrdered, type LucideIcon } from 'lucide-react';
+import { ClipboardCheck, Target, Undo2, Search, Scale, Compass, ChartLine, Share2, ListOrdered, type LucideIcon } from 'lucide-react';
 
-export type NavId = 'puntaje' | 'postulacion' | 'inverso' | 'buscar' | 'comparar' | 'vocacional' | 'ensayos' | 'compartir';
+export type NavId = 'puntaje' | 'oficial' | 'postulacion' | 'inverso' | 'buscar' | 'comparar' | 'vocacional' | 'ensayos' | 'compartir';
 
 export interface NavItem {
   id: NavId;
@@ -11,6 +11,8 @@ export interface NavItem {
 
 export const NAV_ITEMS: Record<NavId, NavItem> = {
   puntaje: { id: 'puntaje', label: 'Mi puntaje', short: 'Puntaje', icon: Target },
+  // No es una sección propia: abre la tarjeta de resultados oficiales dentro de Mi puntaje.
+  oficial: { id: 'oficial', label: 'Prueba oficial', short: 'Oficial', icon: ClipboardCheck },
   postulacion: { id: 'postulacion', label: 'Mi postulación', short: 'Postulación', icon: ListOrdered },
   inverso: { id: 'inverso', label: 'Simulador inverso', short: 'Inverso', icon: Undo2 },
   buscar: { id: 'buscar', label: 'Buscar carrera', short: 'Buscar', icon: Search },
@@ -21,7 +23,7 @@ export const NAV_ITEMS: Record<NavId, NavItem> = {
 };
 
 export const NAV_GRUPOS: { titulo: string; items: NavId[] }[] = [
-  { titulo: 'Calcular', items: ['puntaje', 'postulacion', 'inverso'] },
+  { titulo: 'Calcular', items: ['puntaje', 'oficial', 'postulacion', 'inverso'] },
   { titulo: 'Explorar', items: ['buscar', 'comparar', 'vocacional'] },
   { titulo: 'Planificar', items: ['ensayos', 'compartir'] },
 ];

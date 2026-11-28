@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ClipboardCheck, ChevronDown } from 'lucide-react';
 import Card from './Card';
 import { EncabezadoTarjeta } from './EncabezadoSeccion';
@@ -13,6 +13,9 @@ export interface PuntajesOficiales {
 
 interface Props {
   onAplicar: (p: PuntajesOficiales) => void;
+  // Desde el menú "Prueba oficial": abre la tarjeta, la deja a la vista y avisa con onAbierta.
+  abrir?: boolean;
+  onAbierta?: () => void;
 }
 
 type Campo = 'nem' | 'ranking' | PruebaId;
@@ -23,8 +26,21 @@ const CAMPOS: { id: Campo; label: string }[] = [
 ];
 
 // Formulario único para escribir los puntajes oficiales de DEMRE (100 a 1000) y aplicarlos de una vez.
-function ResultadosOficiales({ onAplicar }: Props) {
-  const [abierto, setAbierto] = useState(false);
+function ResultadosOficiales({ onAplicar, abrir = false, onAbierta }: Props) {
+  const [abierto, setAbierto] = useState(abrir);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!abrir) return;
+    setAbierto(true);
+    // Espera a que la tarjeta se despliegue antes de moverse hasta ella.
+    const t = setTimeout(() => {
+      ref.current?.scrollIntoView({ block: 'start' });
+      ref.current?.querySelector('input')?.focus({ preventScroll: true });
+      onAbierta?.();
+    }, 80);
+    return () => clearTimeout(t);
+  }, [abrir, onAbierta]);
   const [valores, setValores] = useState<Partial<Record<Campo, string>>>({});
   const [listo, setListo] = useState(false);
 
@@ -42,6 +58,7 @@ function ResultadosOficiales({ onAplicar }: Props) {
   };
 
   return (
+    <div ref={ref} id="prueba-oficial" className="scroll-mt-4">
     <Card className="space-y-4">
       <button
         onClick={() => setAbierto((v) => !v)}
@@ -97,6 +114,7 @@ function ResultadosOficiales({ onAplicar }: Props) {
         </div>
       )}
     </Card>
+    </div>
   );
 }
 
