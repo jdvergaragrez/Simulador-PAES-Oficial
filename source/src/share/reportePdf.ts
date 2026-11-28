@@ -19,9 +19,9 @@ export async function descargarReportePdf(d: ResultadoData): Promise<void> {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
   doc.setTextColor('#0F172A');
-  text('Simulador', M, y + 4);
+  text('Simula', M, y + 4);
   doc.setTextColor('#2563EB');
-  text('PAES', M + doc.getTextWidth('Simulador '), y + 4);
+  text('PAES', M + doc.getTextWidth('Simula'), y + 4);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor('#94A3B8');

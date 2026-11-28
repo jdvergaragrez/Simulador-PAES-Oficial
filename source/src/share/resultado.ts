@@ -98,8 +98,8 @@ export async function renderResultadoCanvas(d: ResultadoData): Promise<HTMLCanva
   // Encabezado
   ctx.fillStyle = '#0F172A';
   ctx.font = `700 34px ${FONT}`;
-  ctx.fillText('Simulador', px, cy + 100);
-  const sw = ctx.measureText('Simulador ').width;
+  ctx.fillText('Simula', px, cy + 100);
+  const sw = ctx.measureText('Simula').width;
   ctx.fillStyle = '#2563EB';
   ctx.fillText('PAES', px + sw, cy + 100);
   ctx.fillStyle = '#94A3B8';

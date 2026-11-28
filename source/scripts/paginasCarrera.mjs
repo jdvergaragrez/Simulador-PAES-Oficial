@@ -46,7 +46,7 @@ function pesos(p, electiva) {
   return partes.filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}%`).join(' · ');
 }
 
-export async function generarPaginasCarrera(siteUrl) {
+export async function generarPaginasCarrera(siteUrl, marca) {
   const { cat, titulo } = await cargarCatalogo();
   const slugs = Object.keys(cat.porCategoria)
     .filter((k) => cat.porCategoria[k].some((c) => c.ponderacion))
@@ -75,14 +75,14 @@ export async function generarPaginasCarrera(siteUrl) {
       fileName: `carrera/${slug}.html`,
       url,
       source: pagina({
-        titulo: `${nombre}: puntaje de corte y ponderaciones ${cat.anio} | Simulador PAES`,
+        titulo: `${nombre}: puntaje de corte y ponderaciones ${cat.anio} | ${marca}`,
         descripcion: `${nombre} en ${lista.length} ${lista.length === 1 ? 'universidad' : 'universidades'}: puntaje de corte ${cat.anioCortes}, ponderaciones ${cat.anio} y vacantes.${rango} Calcula tu ponderado.`,
         url, cuerpo, siteUrl,
       }),
     });
   }
 
-  const indice = `<a class="volver" href="/">← Simulador PAES</a>
+  const indice = `<a class="volver" href="/">← ${marca}</a>
 <h1>Carreras: puntajes de corte y ponderaciones</h1>
 <p class="bajada">${slugs.length} carreras · Admisión ${cat.anio} · cortes ${cat.anioCortes} como referencia.</p>
 <div class="lista">${slugs.map((s) => `<a href="/carrera/${s}"><span>${esc(cat.categoriaDisplay[s] ?? s)}</span><span class="s">${cat.porCategoria[s].filter((c) => c.ponderacion).length}</span></a>`).join('')}</div>`;
@@ -90,7 +90,7 @@ export async function generarPaginasCarrera(siteUrl) {
     fileName: 'carreras.html',
     url: `${siteUrl}/carreras`,
     source: pagina({
-      titulo: `Puntajes de corte y ponderaciones por carrera ${cat.anio} | Simulador PAES`,
+      titulo: `Puntajes de corte y ponderaciones por carrera ${cat.anio} | ${marca}`,
       descripcion: `Todas las carreras de la Admisión ${cat.anio} con sus puntajes de corte ${cat.anioCortes} y ponderaciones por universidad.`,
       url: `${siteUrl}/carreras`, cuerpo: indice, siteUrl,
     }),

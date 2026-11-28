@@ -5,6 +5,7 @@ import fs from 'fs';
 import {createHash} from 'crypto';
 import {defineConfig, Plugin} from 'vite';
 import {generarPaginasCarrera} from './scripts/paginasCarrera.mjs';
+import {MARCA, LEMA, TITULO} from './src/marca';
 
 // URL pública del sitio: único lugar a cambiar si cambia el dominio.
 // Se usa en las metas Open Graph/Twitter de index.html (%SITE_URL%) y en robots.txt/sitemap.xml.
@@ -23,8 +24,8 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
   // App instalable: nombre, colores e íconos (public/icons, fuente en scripts/pwa/icono.html).
   const manifest = JSON.stringify({
-    name: 'Simulador PAES',
-    short_name: 'Simulador PAES',
+    name: MARCA,
+    short_name: MARCA,
     description: 'Calcula tu ponderado PAES y compáralo con los cortes de cada carrera.',
     lang: 'es-CL',
     start_url: '/',
@@ -45,7 +46,8 @@ Sitemap: ${SITE_URL}/sitemap.xml
   };
   return {
     name: 'site-url',
-    transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),
+    transformIndexHtml: (html) =>
+      html.replaceAll('%SITE_URL%', SITE_URL).replaceAll('%TITULO%', TITULO).replaceAll('%MARCA%', MARCA).replaceAll('%LEMA%', LEMA),
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const f = files[(req.url ?? '').replace(/^\//, '')];
@@ -64,7 +66,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
           if (fileName !== 'sitemap.xml') this.emitFile({ type: 'asset', fileName, source });
         }
         // Páginas estáticas por carrera (para Google) y sitemap con todas ellas.
-        const paginas = await generarPaginasCarrera(SITE_URL);
+        const paginas = await generarPaginasCarrera(SITE_URL, MARCA);
         for (const p of paginas) this.emitFile({ type: 'asset', fileName: p.fileName, source: p.source });
         const urls = [`${SITE_URL}/`, ...paginas.map((p) => p.url)];
         this.emitFile({

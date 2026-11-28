@@ -1,4 +1,4 @@
-// Service worker del Simulador PAES (generado en el build por vite.config.ts; no editar dist/sw.js).
+// Service worker de SimulaPAES (generado en el build por vite.config.ts; no editar dist/sw.js).
 // Guarda la app completa al instalarse para poder abrirla con mala señal o sin conexión.
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;

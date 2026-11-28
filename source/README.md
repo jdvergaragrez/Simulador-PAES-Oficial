@@ -1,6 +1,6 @@
-# Simulador PAES
+# SimulaPAES
 
-Simulador de puntaje ponderado para la Admisión 2027: calcula tu ponderado con las ponderaciones oficiales de cada carrera y compáralo con el puntaje de corte de referencia.
+Simulador de puntaje PAES para la Admisión 2027: calcula tu ponderado con las ponderaciones oficiales de cada carrera y compáralo con el puntaje de corte de referencia.
 
 Producción: https://simuladorpaes.vercel.app
 

@@ -14,7 +14,7 @@ function Sidebar({ active, onChange, dark, onToggleDark }: SidebarProps) {
     <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#E8ECF1] text-[#475569] flex-col">
       <div className="px-5 pt-6 pb-5">
         <div className="text-lg font-semibold tracking-tight text-[#0F172A]">
-          Simulador <span className="text-[#2563EB]">PAES</span>
+          Simula<span className="text-[#2563EB]">PAES</span>
         </div>
         <div className="text-xs text-[#94A3B8] mt-0.5">por Juan Diego Vergara</div>
       </div>
