@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import fs from 'fs';
+import {createHash} from 'crypto';
 import {defineConfig, Plugin} from 'vite';
 
 // URL pública del sitio: único lugar a cambiar si cambia el dominio.
@@ -18,9 +20,27 @@ Sitemap: ${SITE_URL}/sitemap.xml
   <url><loc>${SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
 </urlset>
 `;
+  // App instalable: nombre, colores e íconos (public/icons, fuente en scripts/pwa/icono.html).
+  const manifest = JSON.stringify({
+    name: 'Simulador PAES',
+    short_name: 'Simulador PAES',
+    description: 'Calcula tu ponderado PAES y compáralo con los cortes de cada carrera.',
+    lang: 'es-CL',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    background_color: '#F7F8FA',
+    theme_color: '#F7F8FA',
+    icons: [
+      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  }, null, 2);
   const files: Record<string, [string, string]> = {
     'robots.txt': [robots, 'text/plain'],
     'sitemap.xml': [sitemap, 'application/xml'],
+    'manifest.webmanifest': [manifest, 'application/manifest+json'],
   };
   return {
     name: 'site-url',
@@ -33,8 +53,20 @@ Sitemap: ${SITE_URL}/sitemap.xml
         res.end(f[0]);
       });
     },
-    generateBundle() {
-      for (const [fileName, [source]] of Object.entries(files)) this.emitFile({ type: 'asset', fileName, source });
+    generateBundle: {
+      order: 'post', // después de que Vite emite index.html, para incluirlo en el service worker
+      handler(_opts, bundle) {
+        // Sin repetidos: cache.addAll() falla entero si una URL aparece dos veces.
+        const precache = [...new Set(['/', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')).map((f) => `/${f}`),
+          '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/manifest.webmanifest'])];
+        for (const [fileName, [source]] of Object.entries(files)) this.emitFile({ type: 'asset', fileName, source });
+        const plantilla = fs.readFileSync(new URL('./scripts/pwa/sw-plantilla.js', import.meta.url), 'utf8');
+        const version = 'paes-' + createHash('sha1').update(precache.join() + plantilla).digest('hex').slice(0, 10);
+        const sw = plantilla
+          .replace('__VERSION__', version)
+          .replace('__PRECACHE__', JSON.stringify(precache));
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
+      },
     },
   };
 }
