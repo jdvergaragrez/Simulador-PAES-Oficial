@@ -112,4 +112,7 @@ export interface AppState {
   targetCarreraId: string; // id fijo de la carrera elegida ('' = ninguna)
   compareSlots: string[]; // ids de carrera ('' = vacío; enlaces antiguos traen "categoria:indice")
   favoritos: string[]; // carrera ids marcadas como favoritas
+  // Resultados oficiales DEMRE (sección Prueba oficial), tal como se escribieron. Van aparte de los
+  // puntajes simulados; Mi postulación los usa primero y completa lo vacío con Mi puntaje.
+  puntajesOficiales: Partial<Record<'nem' | 'ranking' | PruebaId, string>>;
 }

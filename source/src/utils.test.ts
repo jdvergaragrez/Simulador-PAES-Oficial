@@ -118,7 +118,7 @@ describe('enlaces compartidos', () => {
     manualNem: '', manualRanking: '', grupoEducativo: 'CH_DIURNO', percentilGeneracion: '',
     scores: { lectora: 1, m1: 2, m2: 3, ciencias: 4, historia: 5 },
     cienciasModule: 'fisica', modoPuntaje: [], puntajesDirectos: {},
-    targetCareer: 'medicina', targetCarreraId: 'uc-medicina', compareSlots: ['', '', ''], favoritos: [],
+    targetCareer: 'medicina', targetCarreraId: 'uc-medicina', compareSlots: ['', '', ''], favoritos: [], puntajesOficiales: { nem: '850', m1: '800' },
   };
 
   it('codifica y decodifica el id fijo de la carrera', () => {
@@ -126,6 +126,7 @@ describe('enlaces compartidos', () => {
     expect(d.targetCareer).toBe('medicina');
     expect(d.targetCarreraId).toBe('uc-medicina');
     expect(d.legacyUniIndex).toBeUndefined();
+    expect(d.puntajesOficiales).toEqual({ nem: '850', m1: '800' });
   });
 
   it('traduce el formato antiguo tc + tui', () => {

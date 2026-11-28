@@ -132,6 +132,7 @@ export function encodeState(state: AppState): string {
       ge: state.grupoEducativo,
       pg: state.percentilGeneracion,
       fv: state.favoritos,
+      po: state.puntajesOficiales,
       mp: state.modoPuntaje,
       pd: state.puntajesDirectos,
     };
@@ -178,6 +179,7 @@ export function decodeState(encoded: string): EstadoDecodificado | null {
       grupoEducativo: compactObj.ge ?? 'CH_DIURNO',
       percentilGeneracion: compactObj.pg ?? '',
       favoritos: compactObj.fv ?? [],
+      puntajesOficiales: compactObj.po ?? {},
       modoPuntaje: compactObj.mp ?? [],
       puntajesDirectos: compactObj.pd ?? {},
     };

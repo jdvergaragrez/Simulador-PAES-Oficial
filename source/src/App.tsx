@@ -7,7 +7,7 @@ import { categoriaGenerica } from './categoriasAlias';
 import { areaDeCarrera, AREA_LABEL, AREA_TINTE } from './areas';
 import CatalogoCargando from './components/CatalogoCargando';
 import EncabezadoSeccion from './components/EncabezadoSeccion';
-import ResultadosOficiales, { PuntajesOficiales } from './components/ResultadosOficiales';
+import ResultadosOficiales, { CampoOficial } from './components/ResultadosOficiales';
 import { calculatePonderado, encodeState, decodeState, puntajePrueba, PuntajesDirectos, EstadoDecodificado, resolverCarreraLegacy } from './utils';
 import { ANIO_CORTES, PRUEBAS_ORDEN, PruebaId, ESTADOS, estadoCorte } from './constants';
 
@@ -58,6 +58,7 @@ const INITIAL_STATE: AppState = {
   targetCarreraId: '',
   compareSlots: ['', '', ''],
   favoritos: [],
+  puntajesOficiales: {},
 };
 
 export default function App() {
@@ -217,19 +218,11 @@ export default function App() {
     }));
   }, []);
 
-  // Resultados oficiales DEMRE: las pruebas con puntaje pasan a modo "Puntaje" y el NEM oficial reemplaza al calculado.
-  const handleResultadosOficiales = useCallback((r: PuntajesOficiales) => {
-    setState((prev) => {
-      const pruebas = Object.keys(r.pruebas) as PruebaId[];
-      return {
-        ...prev,
-        modoPuntaje: [...new Set([...prev.modoPuntaje, ...pruebas])],
-        puntajesDirectos: { ...prev.puntajesDirectos, ...Object.fromEntries(pruebas.map((k) => [k, String(r.pruebas[k])])) },
-        ...(r.nem !== null && { manualNem: String(r.nem), grades: { g1: '', g2: '', g3: '', g4: '' } }),
-        ...(r.ranking !== null && { manualRanking: String(r.ranking) }),
-      };
-    });
+  // Resultados oficiales DEMRE: se guardan aparte, sin tocar los puntajes simulados.
+  const handleOficialChange = useCallback((campo: CampoOficial, valor: string) => {
+    setState((prev) => ({ ...prev, puntajesOficiales: { ...prev.puntajesOficiales, [campo]: valor } }));
   }, []);
+  const handleOficialBorrar = useCallback(() => setState((prev) => ({ ...prev, puntajesOficiales: {} })), []);
 
   const handleCompareSlotChange = useCallback((slotIndex: number, value: string) => {
     setState((prev) => {
@@ -308,6 +301,27 @@ export default function App() {
         : calculatePonderado(finalNemScore, finalRankingScore, state.scores.lectora, state.scores.m1, state.scores.m2,
             state.scores.ciencias, state.scores.historia, state.cienciasModule, c, directos),
     [isEmpty, finalNemScore, finalRankingScore, state.scores, state.cienciasModule, directos]
+  );
+
+  // Mi postulación: primero los puntajes oficiales; lo que no esté se completa con los de Mi puntaje.
+  const oficiales = useMemo(() => {
+    const o = state.puntajesOficiales ?? {};
+    const pruebas: PuntajesDirectos = {};
+    for (const p of PRUEBAS_ORDEN) {
+      const v = directoValido(o[p]);
+      if (v !== null) pruebas[p] = v;
+    }
+    const nem = directoValido(o.nem);
+    const ranking = directoValido(o.ranking);
+    return { pruebas, nem, ranking, hay: nem !== null || ranking !== null || Object.keys(pruebas).length > 0 };
+  }, [state.puntajesOficiales]);
+  const ponderadoPostulacion = useCallback(
+    (c: CarreraConDetalle) => {
+      if (!oficiales.hay) return ponderadoObjetivo(c);
+      return calculatePonderado(oficiales.nem ?? finalNemScore, oficiales.ranking ?? finalRankingScore, state.scores.lectora, state.scores.m1,
+        state.scores.m2, state.scores.ciencias, state.scores.historia, state.cienciasModule, c, { ...directos, ...oficiales.pruebas });
+    },
+    [oficiales, ponderadoObjetivo, finalNemScore, finalRankingScore, state.scores, state.cienciasModule, directos]
   );
 
   // Action handlers
@@ -409,7 +423,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
                 <div className="space-y-6 min-w-0">
-                  <ResultadosOficiales onAplicar={handleResultadosOficiales} abrir={irAOficial} onAbierta={oficialAbierta} />
+                  <ResultadosOficiales valores={state.puntajesOficiales ?? {}} onCambiar={handleOficialChange} onBorrar={handleOficialBorrar} abrir={irAOficial} onAbierta={oficialAbierta} />
                   <GradeInputs
                     g1={state.grades.g1}
                     g2={state.grades.g2}
@@ -538,9 +552,10 @@ export default function App() {
                 porCategoria={catalogo.porCategoria}
                 categoriaDisplay={catalogo.categoriaDisplay}
                 favoritos={state.favoritos}
-                ponderadoDe={ponderadoObjetivo}
+                ponderadoDe={ponderadoPostulacion}
+                fuente={oficiales.hay ? 'oficial' : 'simulador'}
                 anioCortes={catalogo.anioCortes}
-                sinPuntajes={isEmpty}
+                sinPuntajes={isEmpty && !oficiales.hay}
                 onOpenDetail={setDetailCarrera}
               />}
             </div>

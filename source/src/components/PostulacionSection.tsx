@@ -12,6 +12,8 @@ interface Props {
   ponderadoDe: (c: CarreraConDetalle) => number | null;
   anioCortes: number;
   sinPuntajes: boolean;
+  // De dónde salen los puntajes: resultados oficiales (Prueba oficial) o los simulados de Mi puntaje.
+  fuente: 'oficial' | 'simulador';
   onOpenDetail: (c: CarreraConDetalle) => void;
 }
 
@@ -42,7 +44,8 @@ function cargar(): string[] {
   }
 }
 
-function PostulacionSection({ carreras, porCategoria, categoriaDisplay, favoritos, ponderadoDe, anioCortes, sinPuntajes, onOpenDetail }: Props) {
+function PostulacionSection({ carreras, porCategoria, categoriaDisplay, favoritos, ponderadoDe, anioCortes, sinPuntajes, fuente, onOpenDetail }: Props) {
+  const conTus = fuente === 'oficial' ? 'Con tus puntajes oficiales' : 'Con tus puntajes';
   const [ids, setIds] = useState<string[]>(cargar);
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch {}
@@ -92,6 +95,14 @@ function PostulacionSection({ carreras, porCategoria, categoriaDisplay, favorito
         <p className="text-sm text-[#64748B] mt-1 max-w-xl">
           Ordena hasta {MAX} carreras como las pondrías en tu postulación y mira en cuál quedarías con tus puntajes.
         </p>
+        {!sinPuntajes && (
+          <p className="inline-flex items-start gap-1.5 mt-3 text-xs font-medium text-[#1E40AF] bg-[#EEF4FF] rounded-2xl px-3 py-2">
+            <Info size={13} className="shrink-0 mt-px" aria-hidden />
+            {fuente === 'oficial'
+              ? 'Usando tus puntajes oficiales (Prueba oficial); lo que falte, de Mi puntaje.'
+              : 'Usando tus puntajes de Mi puntaje. Cuando tengas los oficiales, escríbelos en Prueba oficial.'}
+          </p>
+        )}
       </div>
 
       {/* Resumen */}
@@ -99,7 +110,7 @@ function PostulacionSection({ carreras, porCategoria, categoriaDisplay, favorito
         <Card className="text-center">
           {elegida >= 0 ? (
             <>
-              <div className="text-xs text-[#64748B]">Con tus puntajes quedarías en tu preferencia {elegida + 1}</div>
+              <div className="text-xs text-[#64748B]">{conTus} quedarías en tu preferencia {elegida + 1}</div>
               <div className="text-xl font-semibold tracking-[-0.01em] text-[#0F172A] mt-1">{titulo(filas[elegida].c)}</div>
               <div className="text-sm text-[#64748B]">{lugar(filas[elegida].c)}</div>
               <div className="text-sm mt-2 tabular-nums" style={{ color: 'var(--e-alcanzable-ink)' }}>
@@ -108,7 +119,7 @@ function PostulacionSection({ carreras, porCategoria, categoriaDisplay, favorito
             </>
           ) : (
             <>
-              <div className="text-xs text-[#64748B]">Con tus puntajes</div>
+              <div className="text-xs text-[#64748B]">{conTus}</div>
               <div className="text-xl font-semibold tracking-[-0.01em] text-[#0F172A] mt-1">Todavía no quedas en ninguna</div>
               <div className="text-sm text-[#64748B] mt-1">Agrega opciones con cortes más cercanos a tu ponderado para asegurar un lugar.</div>
             </>
@@ -119,7 +130,7 @@ function PostulacionSection({ carreras, porCategoria, categoriaDisplay, favorito
       {sinPuntajes && (
         <div className="rounded-2xl bg-[#EEF4FF] text-[#1E40AF] text-sm px-4 py-3 flex items-start gap-2">
           <Info size={16} className="shrink-0 mt-0.5" />
-          Ingresa tus notas y puntajes en "Mi puntaje" para ver en cuál quedarías. Igual puedes armar tu lista.
+          Escribe tus resultados en "Prueba oficial" o simula tus puntajes en "Mi puntaje" para ver en cuál quedarías. Igual puedes armar tu lista.
         </div>
       )}
 
