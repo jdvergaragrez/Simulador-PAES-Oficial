@@ -7,6 +7,7 @@ import { categoriaGenerica } from './categoriasAlias';
 import { areaDeCarrera, AREA_LABEL, AREA_TINTE } from './areas';
 import CatalogoCargando from './components/CatalogoCargando';
 import EncabezadoSeccion from './components/EncabezadoSeccion';
+import InstalarIphone from './components/InstalarIphone';
 import ResultadosOficiales, { CampoOficial } from './components/ResultadosOficiales';
 import { calculatePonderado, encodeState, decodeState, puntajePrueba, PuntajesDirectos, EstadoDecodificado, resolverCarreraLegacy } from './utils';
 import { ANIO_CORTES, PRUEBAS_ORDEN, PruebaId, ESTADOS, estadoCorte } from './constants';
@@ -377,6 +378,7 @@ export default function App() {
   return (
     <>
       <Analytics />
+      <InstalarIphone />
       <div className="min-h-dvh bg-[#F7F8FA] font-sans text-[#0F172A] selection:bg-blue-100">
       <Sidebar active={activeTab} onChange={navegar} dark={dark} onToggleDark={toggleDark} />
       <MobileNav active={activeTab} onChange={navegar} dark={dark} onToggleDark={toggleDark} />

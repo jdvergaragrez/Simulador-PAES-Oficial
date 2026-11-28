@@ -1,4 +1,5 @@
 import { ESTADOS, EstadoCorte } from '../constants';
+import { dibujarLogoCanvas, LOGO_AZUL, LOGO_BLANCO } from './logo';
 
 export interface FactorResultado {
   label: string;
@@ -80,88 +81,107 @@ export async function renderResultadoCanvas(d: ResultadoData): Promise<HTMLCanva
   const meta = ESTADOS[d.estado];
   const ringColor = d.estado === 'sindato' ? '#2563EB' : meta.color;
 
+  // Fondo y franja azul de marca
   ctx.fillStyle = '#F2F4F7';
   ctx.fillRect(0, 0, W, H);
+  const HEADER_H = 330;
+  const grad = ctx.createLinearGradient(0, 0, W, HEADER_H);
+  grad.addColorStop(0, '#2563EB');
+  grad.addColorStop(1, '#1D4ED8');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, HEADER_H);
 
-  const cx = 60, cy = 60, cw = W - 120, ch = H - 120;
-  rrect(ctx, cx, cy, cw, ch, 48);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
-  ctx.strokeStyle = '#E8ECF1';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  const px = cx + 64;
-  const innerW = cw - 128;
+  // Logo + nombre + lema
+  const lx = 72, ly = 64, ls = 92;
+  dibujarLogoCanvas(ctx, lx, ly, ls, LOGO_BLANCO);
   ctx.textBaseline = 'alphabetic';
-
-  // Encabezado
-  ctx.fillStyle = '#0F172A';
-  ctx.font = `700 34px ${FONT}`;
-  ctx.fillText('Simula', px, cy + 100);
-  const sw = ctx.measureText('Simula').width;
-  ctx.fillStyle = '#2563EB';
-  ctx.fillText('PAES', px + sw, cy + 100);
-  ctx.fillStyle = '#94A3B8';
-  ctx.font = `600 22px ${FONT}`;
-  ctx.textAlign = 'right';
-  ctx.fillText('ADMISIÓN 2027', cx + cw - 64, cy + 98);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `700 46px ${FONT}`;
+  ctx.fillText('SimulaPAES', lx + ls + 24, ly + 50);
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.font = `500 24px ${FONT}`;
+  ctx.fillText('Simulador de puntaje PAES', lx + ls + 24, ly + 84);
+  // Etiqueta de año a la derecha
+  ctx.font = `700 22px ${FONT}`;
+  const tag = 'ADMISIÓN 2027';
+  const tagW = ctx.measureText(tag).width + 40;
+  rrect(ctx, W - 72 - tagW, ly + 22, tagW, 48, 24);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.fillText(tag, W - 72 - tagW / 2, ly + 54);
   ctx.textAlign = 'left';
 
+  // Tarjeta del resultado, montada sobre la franja
+  const cx = 48, cy = 222, cw = W - 96, ch = H - cy - 118;
+  ctx.save();
+  ctx.shadowColor = 'rgba(15,23,42,0.12)';
+  ctx.shadowBlur = 48;
+  ctx.shadowOffsetY = 16;
+  rrect(ctx, cx, cy, cw, ch, 44);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+
+  const px = cx + 60;
+  const innerW = cw - 120;
+
   // Carrera y universidad
+  ctx.fillStyle = '#2563EB';
+  ctx.font = `700 22px ${FONT}`;
+  ctx.fillText('MI SIMULACIÓN', px, cy + 74);
   ctx.fillStyle = '#0F172A';
-  ctx.font = `700 54px ${FONT}`;
+  ctx.font = `700 52px ${FONT}`;
   const carreraLines = wrap(ctx, d.carrera, innerW, 2);
-  let y = cy + 190;
+  let y = cy + 138;
   for (const l of carreraLines) {
     ctx.fillText(l, px, y);
-    y += 64;
+    y += 62;
   }
   ctx.fillStyle = '#64748B';
   ctx.font = `400 30px ${FONT}`;
   const uniLines = wrap(ctx, d.universidad, innerW, 2);
-  y += 2;
   for (const l of uniLines) {
     ctx.fillText(l, px, y);
     y += 40;
   }
 
-  // Distribución de abajo hacia arriba: pie, leyenda, barra, recuadros y estado tienen alto fijo;
+  // Distribución de abajo hacia arriba: nota, leyenda, barra, recuadros y estado tienen alto fijo;
   // el anillo usa el espacio que queda y se achica si la carrera o la sede ocupan dos líneas.
-  const footerY = cy + ch - 44;
+  const notaY = cy + ch - 40;
 
-  // Leyenda: se mide primero para saber cuántas líneas ocupa.
-  const legendItems: { f: FactorResultado; ew: number; itemW: number; line: number; x: number }[] = [];
+  const legendItems: { f: FactorResultado; ew: number; line: number; x: number }[] = [];
   {
-    let lx = px, line = 0;
+    let lx2 = px, line = 0;
     for (const f of d.factores) {
       ctx.font = `400 22px ${FONT}`;
       const ew = ctx.measureText(`${f.label} `).width;
       ctx.font = `700 22px ${FONT}`;
-      const itemW = 20 + ew + ctx.measureText(`${f.pct}%`).width + 28;
-      if (lx + itemW > px + innerW && lx > px) { lx = px; line++; }
-      legendItems.push({ f, ew, itemW, line, x: lx });
-      lx += itemW;
+      const itemW = 22 + ew + ctx.measureText(`${f.pct}%`).width + 28;
+      if (lx2 + itemW > px + innerW && lx2 > px) { lx2 = px; line++; }
+      legendItems.push({ f, ew, line, x: lx2 });
+      lx2 += itemW;
     }
   }
   const legendLines = (legendItems.at(-1)?.line ?? 0) + 1;
-  const legendLastY = footerY - 56;
+  const legendLastY = notaY - 54;
   const legendFirstY = legendLastY - (legendLines - 1) * 34;
-  const barY = legendFirstY - 52;
+  const barY = legendFirstY - 50;
   const labelY = barY - 18;
-  const boxH = 110;
-  const boxY = labelY - 52 - boxH;
-  const pillY = boxY - 52;
+  const boxH = 112;
+  const boxY = labelY - 50 - boxH;
+  const pillY = boxY - 50;
 
-  const ringSpace = pillY - 84 - (y + 40);
-  const R = Math.max(120, Math.min(190, Math.floor(ringSpace / 2)));
+  const ringSpace = pillY - 80 - (y + 30);
+  const R = Math.max(120, Math.min(178, Math.floor(ringSpace / 2)));
   const rcx = W / 2;
-  const rcy = pillY - 84 - R;
-  const k = R / 190;
+  const rcy = pillY - 80 - R;
+  const k = R / 178;
 
-  // Anillo
+  // Anillo: pista, progreso y marca del corte
   ctx.lineCap = 'round';
-  ctx.lineWidth = 40 * k;
+  ctx.lineWidth = 38 * k;
   ctx.strokeStyle = '#EBEEF2';
   ctx.beginPath();
   ctx.arc(rcx, rcy, R, 0, Math.PI * 2);
@@ -173,18 +193,24 @@ export async function renderResultadoCanvas(d: ResultadoData): Promise<HTMLCanva
   ctx.stroke();
   if (d.corte !== null) {
     const a = -Math.PI / 2 + (d.corte / 1000) * Math.PI * 2;
-    const t = 26 * k;
+    const t = 28 * k;
     ctx.lineWidth = 8 * k;
     ctx.strokeStyle = '#0F172A';
     ctx.beginPath();
     ctx.moveTo(rcx + Math.cos(a) * (R - t), rcy + Math.sin(a) * (R - t));
     ctx.lineTo(rcx + Math.cos(a) * (R + t), rcy + Math.sin(a) * (R + t));
     ctx.stroke();
+    // Etiqueta "corte" junto a la marca, por fuera del anillo
+    const er = R + t + 30 * k;
+    ctx.fillStyle = '#0F172A';
+    ctx.font = `700 ${Math.round(20 * Math.max(k, 0.9))}px ${FONT}`;
+    ctx.textAlign = Math.cos(a) >= 0 ? 'left' : 'right';
+    ctx.fillText('corte', rcx + Math.cos(a) * er, rcy + Math.sin(a) * er + 7);
+    ctx.textAlign = 'left';
   }
 
   const [ent, dec] = fmt(d.puntaje).split(',');
-  const big = Math.round(120 * k), small = Math.round(60 * k);
-  ctx.textAlign = 'left';
+  const big = Math.round(116 * k), small = Math.round(58 * k);
   ctx.font = `700 ${big}px ${FONT}`;
   const entW = ctx.measureText(ent).width;
   ctx.font = `700 ${small}px ${FONT}`;
@@ -192,15 +218,15 @@ export async function renderResultadoCanvas(d: ResultadoData): Promise<HTMLCanva
   const startX = rcx - (entW + decW) / 2;
   ctx.fillStyle = '#0F172A';
   ctx.font = `700 ${big}px ${FONT}`;
-  ctx.fillText(ent, startX, rcy + 30 * k);
+  ctx.fillText(ent, startX, rcy + 28 * k);
   ctx.fillStyle = '#94A3B8';
   ctx.font = `700 ${small}px ${FONT}`;
-  ctx.fillText(`,${dec}`, startX + entW, rcy + 30 * k);
+  ctx.fillText(`,${dec}`, startX + entW, rcy + 28 * k);
   ctx.textAlign = 'center';
-  ctx.font = `400 ${Math.round(26 * Math.max(k, 0.85))}px ${FONT}`;
-  ctx.fillText('ponderado de 1.000', rcx, rcy + 78 * k);
+  ctx.font = `500 ${Math.round(24 * Math.max(k, 0.85))}px ${FONT}`;
+  ctx.fillText('mi ponderado', rcx, rcy + 74 * k);
 
-  // Estado + delta
+  // Estado + diferencia con el corte
   ctx.font = `700 32px ${FONT}`;
   const pillText = meta.label;
   const pillW = ctx.measureText(pillText).width + 64;
@@ -214,7 +240,6 @@ export async function renderResultadoCanvas(d: ResultadoData): Promise<HTMLCanva
   ctx.fillStyle = meta.hex.tint;
   ctx.fill();
   ctx.fillStyle = meta.hex.ink;
-  ctx.textAlign = 'center';
   ctx.font = `700 32px ${FONT}`;
   ctx.fillText(pillText, rx + pillW / 2, pillY + 2);
   ctx.textAlign = 'left';
@@ -224,56 +249,67 @@ export async function renderResultadoCanvas(d: ResultadoData): Promise<HTMLCanva
   // Corte y mínimo
   const boxW = (innerW - 24) / 2;
   const boxes: [string, string][] = [
-    [`Corte ${d.anioCortes}`, d.corte !== null ? fmt(d.corte) : 'Sin dato'],
+    [`Corte ${d.anioCortes} (referencia)`, d.corte !== null ? fmt(d.corte) : 'Sin dato'],
     [d.minimo?.label ?? 'Mínimo para postular', d.minimo ? fmt(d.minimo.valor, 0) : '—'],
   ];
   boxes.forEach(([label, value], i) => {
     const bxx = px + i * (boxW + 24);
-    rrect(ctx, bxx, boxY, boxW, boxH, 24);
+    rrect(ctx, bxx, boxY, boxW, boxH, 26);
     ctx.fillStyle = '#F2F4F7';
     ctx.fill();
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = `400 24px ${FONT}`;
-    ctx.fillText(label, bxx + 28, boxY + 42);
+    ctx.fillStyle = '#64748B';
+    ctx.font = `500 23px ${FONT}`;
+    ctx.fillText(wrap(ctx, label, boxW - 56, 1)[0], bxx + 28, boxY + 42);
     ctx.fillStyle = '#0F172A';
-    ctx.font = `700 36px ${FONT}`;
-    ctx.fillText(value, bxx + 28, boxY + 86);
+    ctx.font = `700 38px ${FONT}`;
+    ctx.fillText(value, bxx + 28, boxY + 88);
   });
 
-  // Barra de ponderación con leyenda
+  // Barra de ponderación con leyenda (cada prueba con su color de la app)
   ctx.fillStyle = '#94A3B8';
-  ctx.font = `600 20px ${FONT}`;
+  ctx.font = `700 20px ${FONT}`;
   ctx.fillText('CÓMO PONDERA ESTA CARRERA', px, labelY);
   const total = d.factores.reduce((a, f) => a + f.pct, 0) || 100;
   let bx = px;
-  const gap = 4;
+  const gap = 5;
   d.factores.forEach((f, i) => {
     const w = (f.pct / total) * (innerW - gap * (d.factores.length - 1));
-    rrect(ctx, bx, barY, Math.max(w, 6), 16, i === 0 || i === d.factores.length - 1 ? 8 : 2);
+    rrect(ctx, bx, barY, Math.max(w, 6), 18, i === 0 || i === d.factores.length - 1 ? 9 : 3);
     ctx.fillStyle = f.color;
     ctx.fill();
     bx += w + gap;
   });
   for (const it of legendItems) {
-    const ly = legendFirstY + it.line * 34;
+    const lyy = legendFirstY + it.line * 34;
     ctx.beginPath();
-    ctx.arc(it.x + 7, ly - 7, 7, 0, Math.PI * 2);
+    ctx.arc(it.x + 8, lyy - 7, 8, 0, Math.PI * 2);
     ctx.fillStyle = it.f.color;
     ctx.fill();
     ctx.fillStyle = '#64748B';
     ctx.font = `400 22px ${FONT}`;
-    ctx.fillText(`${it.f.label} `, it.x + 20, ly);
+    ctx.fillText(`${it.f.label} `, it.x + 22, lyy);
     ctx.fillStyle = '#0F172A';
     ctx.font = `700 22px ${FONT}`;
-    ctx.fillText(`${it.f.pct}%`, it.x + 20 + it.ew, ly);
+    ctx.fillText(`${it.f.pct}%`, it.x + 22 + it.ew, lyy);
   }
 
-  // Pie
+  // Nota dentro de la tarjeta
   ctx.fillStyle = '#94A3B8';
-  ctx.font = `400 24px ${FONT}`;
+  ctx.font = `400 21px ${FONT}`;
   ctx.textAlign = 'center';
-  ctx.fillText(`simuladorpaes.vercel.app · Cortes de referencia Admisión ${d.anioCortes}`, W / 2, cy + ch - 44);
+  ctx.fillText(`Ponderaciones oficiales DEMRE 2027 · cortes de referencia Admisión ${d.anioCortes}`, W / 2, notaY);
+
+  // Pie: logo chico + dirección
+  const pieY = H - 58;
+  ctx.font = `600 26px ${FONT}`;
+  const url = 'Calcula el tuyo en simuladorpaes.vercel.app';
+  const urlW = ctx.measureText(url).width;
+  const iconS = 40;
+  const pieX = (W - (iconS + 16 + urlW)) / 2;
+  dibujarLogoCanvas(ctx, pieX, pieY - 30, iconS, LOGO_AZUL);
   ctx.textAlign = 'left';
+  ctx.fillStyle = '#0F172A';
+  ctx.fillText(url, pieX + iconS + 16, pieY);
 
   return canvas;
 }
@@ -294,7 +330,7 @@ export function nombreArchivo(d: ResultadoData, ext: string) {
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
     .slice(0, 60);
-  return `simulador-paes-${slug}.${ext}`;
+  return `simulapaes-${slug}.${ext}`;
 }
 
 // Comparte la imagen con navigator.share (WhatsApp, etc.). Si el navegador no puede compartir
@@ -306,7 +342,7 @@ export async function compartirResultado(d: ResultadoData): Promise<'compartido'
   );
   const nombre = nombreArchivo(d, 'png');
   const file = new File([blob], nombre, { type: 'image/png' });
-  const texto = `Mi ponderado para ${d.carrera} en ${d.universidad}: ${fmt(d.puntaje)} (${ESTADOS[d.estado].label}). Simulado en simuladorpaes.vercel.app`;
+  const texto = `Mi ponderado para ${d.carrera} en ${d.universidad}: ${fmt(d.puntaje)} (${ESTADOS[d.estado].label}). Simulado en SimulaPAES: simuladorpaes.vercel.app`;
 
   if (navigator.canShare?.({ files: [file] })) {
     try {
