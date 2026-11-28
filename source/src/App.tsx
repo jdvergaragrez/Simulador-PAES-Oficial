@@ -105,10 +105,24 @@ export default function App() {
     }));
   }, [catalogo]);
 
+  // Enlace "Simular" de las páginas por carrera (/?c=<id>): elige esa carrera al cargar el catálogo.
+  const carreraDesdeEnlace = useRef<string | null>(null);
+  useEffect(() => {
+    if (!catalogo || !carreraDesdeEnlace.current) return;
+    const c = catalogo.todas.find((x) => x.id === carreraDesdeEnlace.current);
+    carreraDesdeEnlace.current = null;
+    if (c) setState((prev) => ({ ...prev, targetCareer: c.categoria, targetCarreraId: c.id }));
+  }, [catalogo]);
+
   // Load initial state from URL query or localStorage on mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const dParam = params.get('d');
+    const cParam = params.get('c');
+    if (cParam) {
+      carreraDesdeEnlace.current = cParam;
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
 
     if (dParam) {
       const decoded = decodeState(dParam);
@@ -597,6 +611,9 @@ export default function App() {
             Herramienta orientativa e <strong className="font-semibold text-[#64748B]">independiente del DEMRE</strong> y de las universidades.
             Los puntajes de corte son referenciales y el Ranking es una <strong className="font-semibold text-[#64748B]">aproximación</strong>, no un valor oficial.
             Verifica siempre en las fuentes oficiales antes de postular.
+          </p>
+          <p className="text-[11px] text-[#94A3B8]">
+            <a href="/carreras" className="inline-flex items-center min-h-[44px] font-medium text-[#64748B] underline underline-offset-2">Cortes y ponderaciones de todas las carreras</a>
           </p>
           <p className="text-[11px] text-[#94A3B8]">Hecho por Juan Diego Vergara · simuladorpaes.vercel.app</p>
         </footer>

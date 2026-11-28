@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import {createHash} from 'crypto';
 import {defineConfig, Plugin} from 'vite';
+import {generarPaginasCarrera} from './scripts/paginasCarrera.mjs';
 
 // URL pública del sitio: único lugar a cambiar si cambia el dominio.
 // Se usa en las metas Open Graph/Twitter de index.html (%SITE_URL%) y en robots.txt/sitemap.xml.
@@ -55,11 +56,28 @@ Sitemap: ${SITE_URL}/sitemap.xml
     },
     generateBundle: {
       order: 'post', // después de que Vite emite index.html, para incluirlo en el service worker
-      handler(_opts, bundle) {
+      async handler(_opts, bundle) {
         // Sin repetidos: cache.addAll() falla entero si una URL aparece dos veces.
         const precache = [...new Set(['/', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')).map((f) => `/${f}`),
           '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/manifest.webmanifest'])];
-        for (const [fileName, [source]] of Object.entries(files)) this.emitFile({ type: 'asset', fileName, source });
+        for (const [fileName, [source]] of Object.entries(files)) {
+          if (fileName !== 'sitemap.xml') this.emitFile({ type: 'asset', fileName, source });
+        }
+        // Páginas estáticas por carrera (para Google) y sitemap con todas ellas.
+        const paginas = await generarPaginasCarrera(SITE_URL);
+        for (const p of paginas) this.emitFile({ type: 'asset', fileName: p.fileName, source: p.source });
+        const urls = [`${SITE_URL}/`, ...paginas.map((p) => p.url)];
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sitemap.xml',
+          source: [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            ...urls.map((u) => `  <url><loc>${u}</loc></url>`),
+            '</urlset>',
+            '',
+          ].join('\n'),
+        });
         const plantilla = fs.readFileSync(new URL('./scripts/pwa/sw-plantilla.js', import.meta.url), 'utf8');
         const version = 'paes-' + createHash('sha1').update(precache.join() + plantilla).digest('hex').slice(0, 10);
         const sw = plantilla
